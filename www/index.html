@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>K-Browser Mobile</title>
+<style>
+  :root { --accent: #e53935; }
+  body.green { --accent: #2ecc71; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+  body { background: #121214; color: #fff; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+  .top-bar { background: #18181b; border-bottom: 3px solid var(--accent); padding: 8px; display: flex; gap: 6px; align-items: center; }
+  .top-bar button { background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 10px 12px; font-size: 15px; font-weight: bold; }
+  #urlInput { flex: 1; min-width: 100px; background: #27272a; color: #fff; border: 2px solid var(--accent); border-radius: 8px; padding: 10px; font-size: 16px; outline: none; }
+  .quick-bar { background: #18181b; border-bottom: 1px solid #27272a; padding: 6px 8px; display: flex; gap: 6px; overflow-x: auto; }
+  .quick-btn { background: #27272a; color: #fff; border: 1px solid var(--accent); border-radius: 6px; padding: 7px 12px; font-size: 14px; font-weight: bold; white-space: nowrap; }
+  .content { flex: 1; position: relative; width: 100%; overflow: hidden; }
+  iframe { width: 100%; height: 100%; border: none; background: #fff; display: block; }
+  .drawer { position: absolute; inset: 0; background: #121214; display: none; flex-direction: column; padding: 14px; gap: 12px; z-index: 10; }
+  .drawer.open { display: flex; }
+  .drawer h2 { color: var(--accent); font-size: 20px; border-bottom: 2px solid var(--accent); padding-bottom: 6px; }
+  textarea, .field { width: 100%; background: #27272a; color: #fff; border: 2px solid var(--accent); border-radius: 8px; padding: 12px; font-size: 16px; outline: none; }
+  textarea { flex: 1; resize: none; }
+  #chatBox { flex: 1; background: #18181b; border: 1px solid #3f3f46; border-radius: 8px; padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .msg { background: #27272a; padding: 8px 12px; border-radius: 8px; border-left: 3px solid var(--accent); font-size: 15px; }
+  .msg b { color: var(--accent); display: block; font-size: 12px; }
+  .bottom-nav { background: #18181b; border-top: 3px solid var(--accent); display: flex; padding: 8px 4px; gap: 4px; }
+  .bottom-nav button { flex: 1; background: #27272a; color: #fff; border: 1px solid var(--accent); border-radius: 8px; padding: 10px 4px; font-size: 13px; font-weight: bold; }
+  .bottom-nav button.active { background: var(--accent); }
+  .act-btn { background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 12px; font-size: 16px; font-weight: bold; }
+</style>
+</head>
+<body>
+  <div class="top-bar">
+    <button onclick="goHome()">🏠</button>
+    <button id="engineBtn" onclick="toggleEngine()">Google</button>
+    <input id="urlInput" type="text" placeholder="Поиск или сайт..." onkeydown="if(event.key==='Enter') navigate()">
+    <button onclick="navigate()">🔍</button>
+    <button onclick="window.open(frame.src, '_blank')">↗</button>
+    <button onclick="toggleTheme()">🎨</button>
+  </div>
+  <div class="quick-bar" id="quickBar"></div>
+  <div class="content">
+    <iframe id="frame" src="https://google.com"></iframe>
+    <div id="drawerNotes" class="drawer">
+      <h2>📝 Мои заметки</h2>
+      <textarea id="notesArea" placeholder="Пишите сюда заметки..."></textarea>
+    </div>
+    <div id="drawerChat" class="drawer">
+      <h2>💬 Общий чат K-Browser</h2>
+      <div id="chatBox"></div>
+      <div style="display:flex; gap:6px;">
+        <input id="chatInput" class="field" placeholder="Сообщение..." onkeydown="if(event.key==='Enter') sendChat()">
+        <button class="act-btn" onclick="sendChat()">➤</button>
+      </div>
+    </div>
+    <div id="drawerProfile" class="drawer">
+      <h2>👤 Учётная запись</h2>
+      <input id="nickInput" class="field" placeholder="Ваш никнейм">
+      <input id="statusInput" class="field" placeholder="Ваш статус">
+      <button class="act-btn" onclick="saveProfile()">💾 Сохранить</button>
+      <div id="profileCard" style="background:#27272a; padding:14px; border-radius:8px;"></div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <button id="navWeb" class="active" onclick="showTab('web')">🌐 Браузер</button>
+    <button onclick="openGame()">🎮 GTA VI</button>
+    <button id="navNotes" onclick="showTab('notes')">📝 Заметки</button>
+    <button id="navChat" onclick="showTab('chat')">💬 Чат</button>
+    <button id="navProfile" onclick="showTab('profile')">👤 Профиль</button>
+  </div>
+<script>
+  const frame = document.getElementById('frame'), urlInput = document.getElementById('urlInput');
+  let engine = 'google';
+  const sites = [
+    { name: '▶️ YouTube', url: 'https://youtube.com' },
+    { name: '💬 ВК', url: 'https://vk.com' },
+    { name: '✈️ Telegram', url: 'https://telegram.org' },
+    { name: '🌐 Вики', url: 'https://wikipedia.org' }
+  ];
+  sites.forEach(s => {
+    const b = document.createElement('button'); b.className = 'quick-btn'; b.innerText = s.name;
+    b.onclick = () => { showTab('web'); window.open(s.url, '_blank'); };
+    document.getElementById('quickBar').appendChild(b);
+  });
+
+  function showTab(name) {
+    ['drawerNotes', 'drawerChat', 'drawerProfile'].forEach(id => document.getElementById(id).classList.remove('open'));
+    ['navWeb', 'navNotes', 'navChat', 'navProfile'].forEach(id => document.getElementById(id).classList.remove('active'));
+    if (name === 'web') document.getElementById('navWeb').classList.add('active');
+    else {
+      document.getElementById('drawer' + name[0].toUpperCase() + name.slice(1)).classList.add('open');
+      document.getElementById('nav' + name[0].toUpperCase() + name.slice(1)).classList.add('active');
+    }
+  }
+  function openGame() { showTab('web'); frame.src = 'gta6.html'; urlInput.value = 'GTA VI: Погоня'; }
+  function goHome() {
+    showTab('web');
+    frame.src = engine === 'google' ? 'https://google.com' : 'https://ya.ru';
+  }
+  function toggleEngine() {
+    engine = engine === 'google' ? 'yandex' : 'google';
+    document.getElementById('engineBtn').innerText = engine === 'google' ? 'Google' : 'Яндекс';
+    goHome();
+  }
+  function navigate() {
+    showTab('web');
+    let text = urlInput.value.trim(); if (!text) return;
+    if (text.includes('.') && !text.includes(' ')) {
+      window.open(text.startsWith('http') ? text : 'https://' + text, '_blank');
+    } else {
+      frame.src = engine === 'google'
+        ? 'https://google.com' + encodeURIComponent(text)
+        : 'https://ya.ru' + encodeURIComponent(text);
+    }
+  }
+  function toggleTheme() { document.body.classList.toggle('green'); }
+
+  const notesArea = document.getElementById('notesArea');
+  notesArea.value = localStorage.getItem('kbrowser_notes') || '';
+  notesArea.oninput = () => localStorage.setItem('kbrowser_notes', notesArea.value);
+
+  let profile = JSON.parse(localStorage.getItem('kbrowser_profile') || '{"nick":"Mobile_' + Math.floor(100+Math.random()*899) + '","status":"С телефона"}');
+  function renderProfile() {
+    document.getElementById('nickInput').value = profile.nick;
+    document.getElementById('statusInput').value = profile.status;
+    document.getElementById('profileCard').innerHTML = `<b>👤 ${profile.nick}</b><br><span style="color:#a1a1aa;">${profile.status}</span>`;
+  }
+  function saveProfile() {
+    profile.nick = document.getElementById('nickInput').value.trim() || 'Аноним';
+    profile.status = document.getElementById('statusInput').value.trim() || 'С телефона';
+    localStorage.setItem('kbrowser_profile', JSON.stringify(profile));
+    renderProfile(); alert('Сохранено!');
+  }
+  renderProfile();
+
+  const chatBox = document.getElementById('chatBox'), chatTopic = 'kbrowser_global_chat_2026_ru';
+  async function sendChat() {
+    const inp = document.getElementById('chatInput'), txt = inp.value.trim(); if (!txt) return; inp.value = '';
+    await fetch('https://ntfy.sh' + chatTopic, { method: 'POST', body: txt, headers: { 'Title': encodeURIComponent(profile.nick) } });
+  }
+  const es = new EventSource('https://ntfy.sh' + chatTopic + '/sse?since=10m');
+  es.onmessage = (e) => {
+    const d = JSON.parse(e.data);
+    if (d.message) {
+      const div = document.createElement('div'); div.className = 'msg';
+      div.innerHTML = `<b>${decodeURIComponent(d.title || 'Пользователь')}</b>${d.message.replace(/</g, '&lt;')}`;
+      chatBox.appendChild(div); chatBox.scrollTop = chatBox.scrollHeight;
+    }
+  };
+</script>
+</body>
+</html>

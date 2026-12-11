@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>GTA VI</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: sans-serif; user-select: none; }
+  body { background: #121214; overflow: hidden; color: #fff; touch-action: none; }
+  canvas { display: block; background: #1c1c21; }
+  #hud { position: fixed; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; font-size: 16px; font-weight: bold; pointer-events: none; }
+  #stars { color: #facc15; font-size: 20px; }
+  #overlay { position: fixed; inset: 0; background: rgba(18,18,20,0.9); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 20px; }
+  h1 { font-size: 34px; color: #e53935; }
+  button { background: #e53935; color: #fff; border: none; border-radius: 10px; padding: 14px 28px; font-size: 18px; font-weight: bold; }
+</style>
+</head>
+<body>
+  <div id="hud"><div>Счёт: <span id="score">0</span> | HP: <span id="hp">100</span>%</div><div id="stars">★☆☆☆☆☆</div></div>
+  <div id="overlay"><h1>GTA VI: Погоня</h1><p>Ведите пальцем по экрану, собирайте монеты ($) и уходите от полиции!</p><button onclick="startGame()">▶ ИГРАТЬ</button></div>
+  <canvas id="game"></canvas>
+<script>
+  const c = document.getElementById('game'), ctx = c.getContext('2d');
+  let W = c.width = window.innerWidth, H = c.height = window.innerHeight;
+  let player = { x: W/2, y: H/2, r: 15, hp: 100 }, target = { x: W/2, y: H/2 };
+  let enemies = [], coins = [], bullets = [], score = 0, stars = 1, running = false, frame = 0;
+
+  const move = (x, y) => { target.x = x; target.y = y; };
+  window.ontouchmove = (e) => move(e.touches[0].clientX, e.touches[0].clientY);
+  window.ontouchstart = (e) => move(e.touches[0].clientX, e.touches[0].clientY);
+  window.onmousemove = (e) => move(e.clientX, e.clientY);
+
+  function startGame() {
+    player = { x: W/2, y: H/2, r: 15, hp: 100 }; enemies = []; coins = []; bullets = [];
+    score = 0; stars = 1; frame = 0; running = true; document.getElementById('overlay').style.display = 'none';
+    for (let i = 0; i < 4; i++) coins.push({ x: 30 + Math.random()*(W-60), y: 40 + Math.random()*(H-80), r: 10 });
+    loop();
+  }
+  function loop() {
+    if (!running) return; requestAnimationFrame(loop); frame++;
+    ctx.fillStyle = '#1c1c21'; ctx.fillRect(0, 0, W, H);
+    player.x += (target.x - player.x)*0.15; player.y += (target.y - player.y)*0.15;
+    ctx.fillStyle = '#e53935'; ctx.beginPath(); ctx.arc(player.x, player.y, player.r, 0, Math.PI*2); ctx.fill();
+
+    coins.forEach((cn, i) => {
+      ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(cn.x, cn.y, cn.r, 0, Math.PI*2); ctx.fill();
+      if (Math.hypot(player.x-cn.x, player.y-cn.y) < player.r+cn.r) {
+        coins.splice(i, 1); score += 100; stars = Math.min(6, 1 + Math.floor(score/400));
+        coins.push({ x: 30 + Math.random()*(W-60), y: 40 + Math.random()*(H-80), r: 10 });
+      }
+    });
+
+    if (frame % Math.max(30, 85 - stars*8) === 0 && enemies.length < 5 + stars*2) {
+      const s = Math.floor(Math.random()*4), x = s===0?-20:s===1?W+20:Math.random()*W, y = s===2?-20:s===3?H+20:Math.random()*H;
+      const pool = ['cop']; if (stars>=2) pool.push('swat'); if (stars>=3) pool.push('armored'); if (stars>=4) pool.push('heli'); if (stars>=6) pool.push('tank');
+      const t = pool[Math.floor(Math.random()*pool.length)];
+      const st = { cop:{r:14,sp:2.8,col:'#3b82f6',dmg:12}, swat:{r:14,sp:4.0,col:'#1e293b',dmg:15}, armored:{r:22,sp:2.2,col:'#64748b',dmg:25}, heli:{r:20,sp:3.4,col:'#10b981',dmg:10}, tank:{r:25,sp:1.7,col:'#4d7c0f',dmg:35} }[t];
+      enemies.push({ x, y, t, ...st, cd: 70 });
+    }
+
+    enemies.forEach((e, i) => {
+      const a = Math.atan2(player.y-e.y, player.x-e.x); e.x += Math.cos(a)*e.sp; e.y += Math.sin(a)*e.sp;
+      ctx.fillStyle = e.col; ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI*2); ctx.fill();
+      if ((e.t==='heli' || e.t==='tank') && --e.cd <= 0) { e.cd = 95; bullets.push({ x:e.x, y:e.y, vx:Math.cos(a)*5, vy:Math.sin(a)*5, r:5 }); }
+      if (Math.hypot(player.x-e.x, player.y-e.y) < player.r+e.r) { player.hp -= e.dmg; enemies.splice(i, 1); }
+    });
+
+    bullets.forEach((b, i) => {
+      b.x += b.vx; b.y += b.vy; ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI*2); ctx.fill();
+      if (Math.hypot(player.x-b.x, player.y-b.y) < player.r+b.r) { player.hp -= 15; bullets.splice(i, 1); }
+    });
+
+    document.getElementById('score').innerText = score; document.getElementById('hp').innerText = Math.max(0, player.hp);
+    document.getElementById('stars').innerText = '★'.repeat(stars) + '☆'.repeat(6-stars);
+    if (player.hp <= 0) { running = false; document.getElementById('overlay').style.display = 'flex'; document.querySelector('#overlay h1').innerText = 'ВЫ ПОЙМАНЫ!'; }
+  }
+</script>
+</body>
+</html>

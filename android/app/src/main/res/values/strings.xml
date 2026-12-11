@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">K-Browser</string>
+    <string name="title_activity_main">K-Browser</string>
+    <string name="package_name">com.kbrowser.app</string>
+    <string name="custom_url_scheme">com.kbrowser.app</string>
+</resources>

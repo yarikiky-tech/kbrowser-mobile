@@ -1,0 +1,10 @@
+{
+	"appId": "com.kbrowser.app",
+	"appName": "K-Browser",
+	"webDir": "www",
+	"server": {
+		"allowNavigation": [
+			"*"
+		]
+	}
+}
