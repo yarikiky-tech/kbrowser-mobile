@@ -12,11 +12,11 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
-      - name: Sync and Fix Gradle
+      - name: Sync and Fix All Gradle Files
         run: |
           npm install
           npx cap sync
-          sed -i 's/proguard-android.txt/proguard-android-optimize.txt/g' node_modules/@capacitor/android/capacitor/build.gradle
+          find . -name "build.gradle" -exec sed -i 's/proguard-android.txt/proguard-android-optimize.txt/g' {} +
       - name: Build Android APK
         working-directory: android
         run: |
