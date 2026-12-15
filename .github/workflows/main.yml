@@ -11,11 +11,12 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
-      - name: Sync Capacitor Plugins
+          java-version: '21'
+      - name: Sync and Fix Gradle
         run: |
           npm install
           npx cap sync
+          sed -i 's/proguard-android.txt/proguard-android-optimize.txt/g' node_modules/@capacitor/android/capacitor/build.gradle
       - name: Build Android APK
         working-directory: android
         run: |
