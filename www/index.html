@@ -1,153 +1,124 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>K-Browser Mobile</title>
-<style>
-  :root { --accent: #e53935; }
-  body.green { --accent: #2ecc71; }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
-  body { background: #121214; color: #fff; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
-  .top-bar { background: #18181b; border-bottom: 3px solid var(--accent); padding: 8px; display: flex; gap: 6px; align-items: center; }
-  .top-bar button { background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 10px 12px; font-size: 15px; font-weight: bold; }
-  #urlInput { flex: 1; min-width: 100px; background: #27272a; color: #fff; border: 2px solid var(--accent); border-radius: 8px; padding: 10px; font-size: 16px; outline: none; }
-  .quick-bar { background: #18181b; border-bottom: 1px solid #27272a; padding: 6px 8px; display: flex; gap: 6px; overflow-x: auto; }
-  .quick-btn { background: #27272a; color: #fff; border: 1px solid var(--accent); border-radius: 6px; padding: 7px 12px; font-size: 14px; font-weight: bold; white-space: nowrap; }
-  .content { flex: 1; position: relative; width: 100%; overflow: hidden; }
-  iframe { width: 100%; height: 100%; border: none; background: #fff; display: block; }
-  .drawer { position: absolute; inset: 0; background: #121214; display: none; flex-direction: column; padding: 14px; gap: 12px; z-index: 10; }
-  .drawer.open { display: flex; }
-  .drawer h2 { color: var(--accent); font-size: 20px; border-bottom: 2px solid var(--accent); padding-bottom: 6px; }
-  textarea, .field { width: 100%; background: #27272a; color: #fff; border: 2px solid var(--accent); border-radius: 8px; padding: 12px; font-size: 16px; outline: none; }
-  textarea { flex: 1; resize: none; }
-  #chatBox { flex: 1; background: #18181b; border: 1px solid #3f3f46; border-radius: 8px; padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-  .msg { background: #27272a; padding: 8px 12px; border-radius: 8px; border-left: 3px solid var(--accent); font-size: 15px; }
-  .msg b { color: var(--accent); display: block; font-size: 12px; }
-  .bottom-nav { background: #18181b; border-top: 3px solid var(--accent); display: flex; padding: 8px 4px; gap: 4px; }
-  .bottom-nav button { flex: 1; background: #27272a; color: #fff; border: 1px solid var(--accent); border-radius: 8px; padding: 10px 4px; font-size: 13px; font-weight: bold; }
-  .bottom-nav button.active { background: var(--accent); }
-  .act-btn { background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 12px; font-size: 16px; font-weight: bold; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KL:Browser</title>
+  <style>
+    :root { --accent: #e11d48; --hover: #be123c; --bg: #0f0f12; --panel: #16161b; --card: #1d1d24; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: #fff; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    .top-bar { height: 52px; background: var(--panel); border-bottom: 1px solid #27272a; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; }
+    .logo { font-size: 20px; font-weight: 900; color: var(--accent); }
+    .badge { font-size: 10px; background: var(--card); color: #a1a1aa; padding: 3px 8px; border-radius: 6px; font-weight: 700; }
+    .tabs { display: flex; background: var(--panel); padding: 6px 10px; gap: 6px; border-bottom: 1px solid #27272a; }
+    .tab-btn { flex: 1; background: transparent; color: #a1a1aa; border: none; padding: 8px; border-radius: 8px; font-size: 13px; font-weight: 700; }
+    .tab-btn.active { background: var(--accent); color: #fff; }
+    .content { flex: 1; overflow-y: auto; padding: 14px; display: none; flex-direction: column; gap: 12px; }
+    .content.active { display: flex; }
+    .card { background: var(--card); border-radius: 12px; padding: 16px; border: 1px solid #27272a; }
+    .card h2 { font-size: 18px; margin-bottom: 6px; }
+    .card p { font-size: 12px; color: #a1a1aa; margin-bottom: 14px; }
+    .search-box { display: flex; gap: 8px; }
+    .search-box input { flex: 1; background: var(--bg); border: 1px solid #3f3f46; border-radius: 8px; color: #fff; padding: 11px 12px; font-size: 15px; outline: none; }
+    .btn-main { background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 0 18px; font-weight: 800; font-size: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .tile { background: var(--bg); border: 1px solid #27272a; border-radius: 10px; padding: 14px; text-decoration: none; color: #fff; font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 10px; }
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #e4e4e7; }
+    select { width: 100%; background: var(--bg); color: #fff; border: 1px solid var(--accent); border-radius: 8px; padding: 10px; font-size: 14px; margin-bottom: 16px; outline: none; }
+    .bottom-bar { height: 64px; background: var(--panel); border-top: 1px solid #27272a; display: flex; align-items: center; padding: 0 10px; gap: 8px; }
+    .url-input { flex: 1; background: var(--bg); border: 1px solid #3f3f46; border-radius: 8px; color: #fff; height: 42px; padding: 0 12px; font-size: 14px; outline: none; }
+    .go-btn { background: var(--accent); color: #fff; border: none; border-radius: 8px; height: 42px; padding: 0 16px; font-weight: 800; font-size: 13px; }
+  </style>
 </head>
 <body>
   <div class="top-bar">
-    <button onclick="goHome()">🏠</button>
-    <button id="engineBtn" onclick="toggleEngine()">Google</button>
-    <input id="urlInput" type="text" placeholder="Поиск или сайт..." onkeydown="if(event.key==='Enter') navigate()">
-    <button onclick="navigate()">🔍</button>
-    <button onclick="window.open(frame.src, '_blank')">↗</button>
-    <button onclick="toggleTheme()">🎨</button>
+    <div class="logo">KL:BROWSER</div>
+    <div class="badge">GOOGLE ENGINE • ANDROID</div>
   </div>
-  <div class="quick-bar" id="quickBar"></div>
-  <div class="content">
-    <iframe id="frame" src="https://google.com"></iframe>
-    <div id="drawerNotes" class="drawer">
-      <h2>📝 Мои заметки</h2>
-      <textarea id="notesArea" placeholder="Пишите сюда заметки..."></textarea>
+  <div class="tabs">
+    <button class="tab-btn active" id="t-home" onclick="openTab('home')">🏠 Главная</button>
+    <button class="tab-btn" id="t-links" onclick="openTab('links')">📦 Закладки</button>
+    <button class="tab-btn" id="t-set" onclick="openTab('set')">⚙ Настройки</button>
+  </div>
+  <div class="content active" id="c-home">
+    <div class="card">
+      <h2 id="txt-title">Добро пожаловать в KL:Browser</h2>
+      <p id="txt-desc">Быстрый мобильный браузер на движке Chromium с поиском Google.</p>
+      <form class="search-box" onsubmit="searchGoogle(event, 'mainQ')">
+        <input id="mainQ" type="text" placeholder="Поиск в Google или адрес сайта..." autocomplete="off" />
+        <button class="btn-main" id="btn-find" type="submit">ИСКАТЬ</button>
+      </form>
     </div>
-    <div id="drawerChat" class="drawer">
-      <h2>💬 Общий чат K-Browser</h2>
-      <div id="chatBox"></div>
-      <div style="display:flex; gap:6px;">
-        <input id="chatInput" class="field" placeholder="Сообщение..." onkeydown="if(event.key==='Enter') sendChat()">
-        <button class="act-btn" onclick="sendChat()">➤</button>
+    <div class="card">
+      <h2 id="txt-quick" style="font-size:15px; margin-bottom:10px;">Быстрый запуск</h2>
+      <div class="grid">
+        <a class="tile" href="https://google.com">🔍 Google</a>
+        <a class="tile" href="https://youtube.com">▶️ YouTube</a>
+        <a class="tile" href="https://google.com">🌐 Переводчик</a>
+        <a class="tile" href="https://roblox.com">🟥 Roblox</a>
       </div>
     </div>
-    <div id="drawerProfile" class="drawer">
-      <h2>👤 Учётная запись</h2>
-      <input id="nickInput" class="field" placeholder="Ваш никнейм">
-      <input id="statusInput" class="field" placeholder="Ваш статус">
-      <button class="act-btn" onclick="saveProfile()">💾 Сохранить</button>
-      <div id="profileCard" style="background:#27272a; padding:14px; border-radius:8px;"></div>
+  </div>
+  <div class="content" id="c-links">
+    <div class="card">
+      <h2 id="txt-bm">Избранные порталы</h2>
+      <p>Нажмите на плитку для перехода.</p>
+      <div class="grid">
+        <a class="tile" href="https://wikipedia.org">📚 Википедия</a>
+        <a class="tile" href="https://google.com">✉️ Gmail</a>
+        <a class="tile" href="https://google.com">🗺️ Карты</a>
+        <a class="tile" href="https://google.com">📰 Новости</a>
+      </div>
     </div>
   </div>
-  <div class="bottom-nav">
-    <button id="navWeb" class="active" onclick="showTab('web')">🌐 Браузер</button>
-    <button onclick="openGame()">🎮 GTA VI</button>
-    <button id="navNotes" onclick="showTab('notes')">📝 Заметки</button>
-    <button id="navChat" onclick="showTab('chat')">💬 Чат</button>
-    <button id="navProfile" onclick="showTab('profile')">👤 Профиль</button>
+  <div class="content" id="c-set">
+    <div class="card">
+      <h2 id="txt-set-h">Настройки KLauncher</h2>
+      <p>Выберите расцветку и язык интерфейса.</p>
+      <label id="lbl-theme">Акцентный цвет:</label>
+      <select id="sel-theme" onchange="changeTheme(this.value)">
+        <option value="kl">Красный (KLauncher)</option>
+        <option value="neon">Алый Неон (Minecraft)</option>
+        <option value="purple">Фиолетовый KL</option>
+        <option value="creeper">Зелёный (Creeper)</option>
+      </select>
+      <label id="lbl-lang">Язык интерфейса:</label>
+      <select id="sel-lang" onchange="changeLang(this.value)">
+        <option value="ru">Русский</option>
+        <option value="en">English</option>
+        <option value="clown">Клоунский (MC)</option>
+      </select>
+    </div>
   </div>
-<script>
-  const frame = document.getElementById('frame'), urlInput = document.getElementById('urlInput');
-  let engine = 'google';
-  const sites = [
-    { name: '▶️ YouTube', url: 'https://youtube.com' },
-    { name: '💬 ВК', url: 'https://vk.com' },
-    { name: '✈️ Telegram', url: 'https://telegram.org' },
-    { name: '🌐 Вики', url: 'https://wikipedia.org' }
-  ];
-  sites.forEach(s => {
-    const b = document.createElement('button'); b.className = 'quick-btn'; b.innerText = s.name;
-    b.onclick = () => { showTab('web'); window.open(s.url, '_blank'); };
-    document.getElementById('quickBar').appendChild(b);
-  });
-
-  function showTab(name) {
-    ['drawerNotes', 'drawerChat', 'drawerProfile'].forEach(id => document.getElementById(id).classList.remove('open'));
-    ['navWeb', 'navNotes', 'navChat', 'navProfile'].forEach(id => document.getElementById(id).classList.remove('active'));
-    if (name === 'web') document.getElementById('navWeb').classList.add('active');
-    else {
-      document.getElementById('drawer' + name[0].toUpperCase() + name.slice(1)).classList.add('open');
-      document.getElementById('nav' + name[0].toUpperCase() + name.slice(1)).classList.add('active');
+  <form class="bottom-bar" onsubmit="searchGoogle(event, 'botQ')">
+    <input class="url-input" id="botQ" type="text" placeholder="Запрос Google или URL..." />
+    <button type="submit" class="go-btn">▶</button>
+  </form>
+  <script>
+    const THEMES = { kl: ['#e11d48','#be123c','#0f0f12','#16161b','#1d1d24'], neon: ['#dc2626','#991b1b','#120c0c','#1a1111','#241717'], purple: ['#9333ea','#7e22ce','#100e14','#17141f','#211c2b'], creeper: ['#16a34a','#15803d','#0d1410','#131f18','#1a2b21'] };
+    const LANGS = {
+      ru: ['🏠 Главная','📦 Закладки','⚙ Настройки','Добро пожаловать в KL:Browser','Быстрый мобильный браузер на движке Chromium с поиском Google.','ИСКАТЬ','Быстрый запуск','Избранные порталы','Настройки KLauncher','Акцентный цвет:','Язык интерфейса:'],
+      en: ['🏠 Home','📦 Bookmarks','⚙ Settings','Welcome to KL:Browser','Fast mobile browser powered by Chromium & Google Search.','SEARCH','Quick Launch','Favorite Portals','KLauncher Settings','Accent Color:','Interface Language:'],
+      clown: ['🎪 Балаган','🎒 Сундуки','🔧 Крутилки','Здарова в KL:БРАУЗЕР!','Ищет в Гугле быстрее крипера на редстоуне.','КОПАТЬ!','Порталы','Мои сундуки','Настройки верстака','Краска:','Говор:']
+    };
+    function openTab(id) { ['home','links','set'].forEach(t => { document.getElementById('t-'+t).classList.toggle('active', t===id); document.getElementById('c-'+t).classList.toggle('active', t===id); }); }
+    function changeTheme(k) { const [ac,hv,bg,pn,cd]=THEMES[k], r=document.documentElement.style; r.setProperty('--accent',ac); r.setProperty('--hover',hv); r.setProperty('--bg',bg); r.setProperty('--panel',pn); r.setProperty('--card',cd); localStorage.setItem('kl_theme',k); }
+    function changeLang(k) { const L=LANGS[k]; ['t-home','t-links','t-set','txt-title','txt-desc','btn-find','txt-quick','txt-bm','txt-set-h','lbl-theme','lbl-lang'].forEach((id,i)=>document.getElementById(id).innerText=L[i]); localStorage.setItem('kl_lang',k); }
+    async function openUrl(targetUrl) {
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser) {
+        await window.Capacitor.Plugins.Browser.open({ url: targetUrl, toolbarColor: '#16161b' });
+      } else { window.open(targetUrl, '_blank'); }
     }
-  }
-  function openGame() { showTab('web'); frame.src = 'gta6.html'; urlInput.value = 'GTA VI: Погоня'; }
-  function goHome() {
-    showTab('web');
-    frame.src = engine === 'google' ? 'https://google.com' : 'https://ya.ru';
-  }
-  function toggleEngine() {
-    engine = engine === 'google' ? 'yandex' : 'google';
-    document.getElementById('engineBtn').innerText = engine === 'google' ? 'Google' : 'Яндекс';
-    goHome();
-  }
-  function navigate() {
-    showTab('web');
-    let text = urlInput.value.trim(); if (!text) return;
-    if (text.includes('.') && !text.includes(' ')) {
-      window.open(text.startsWith('http') ? text : 'https://' + text, '_blank');
-    } else {
-      frame.src = engine === 'google'
-        ? 'https://google.com' + encodeURIComponent(text)
-        : 'https://ya.ru' + encodeURIComponent(text);
+    function searchGoogle(e, id) {
+      e.preventDefault();
+      const q = document.getElementById(id).value.trim();
+      if (!q) return;
+      openUrl((q.includes('.') && !q.includes(' ')) ? (q.startsWith('http') ? q : 'https://' + q) : 'https://google.com' + encodeURIComponent(q));
     }
-  }
-  function toggleTheme() { document.body.classList.toggle('green'); }
-
-  const notesArea = document.getElementById('notesArea');
-  notesArea.value = localStorage.getItem('kbrowser_notes') || '';
-  notesArea.oninput = () => localStorage.setItem('kbrowser_notes', notesArea.value);
-
-  let profile = JSON.parse(localStorage.getItem('kbrowser_profile') || '{"nick":"Mobile_' + Math.floor(100+Math.random()*899) + '","status":"С телефона"}');
-  function renderProfile() {
-    document.getElementById('nickInput').value = profile.nick;
-    document.getElementById('statusInput').value = profile.status;
-    document.getElementById('profileCard').innerHTML = `<b>👤 ${profile.nick}</b><br><span style="color:#a1a1aa;">${profile.status}</span>`;
-  }
-  function saveProfile() {
-    profile.nick = document.getElementById('nickInput').value.trim() || 'Аноним';
-    profile.status = document.getElementById('statusInput').value.trim() || 'С телефона';
-    localStorage.setItem('kbrowser_profile', JSON.stringify(profile));
-    renderProfile(); alert('Сохранено!');
-  }
-  renderProfile();
-
-  const chatBox = document.getElementById('chatBox'), chatTopic = 'kbrowser_global_chat_2026_ru';
-  async function sendChat() {
-    const inp = document.getElementById('chatInput'), txt = inp.value.trim(); if (!txt) return; inp.value = '';
-    await fetch('https://ntfy.sh' + chatTopic, { method: 'POST', body: txt, headers: { 'Title': encodeURIComponent(profile.nick) } });
-  }
-  const es = new EventSource('https://ntfy.sh' + chatTopic + '/sse?since=10m');
-  es.onmessage = (e) => {
-    const d = JSON.parse(e.data);
-    if (d.message) {
-      const div = document.createElement('div'); div.className = 'msg';
-      div.innerHTML = `<b>${decodeURIComponent(d.title || 'Пользователь')}</b>${d.message.replace(/</g, '&lt;')}`;
-      chatBox.appendChild(div); chatBox.scrollTop = chatBox.scrollHeight;
-    }
-  };
-</script>
+    document.querySelectorAll('a.tile').forEach(link => { link.addEventListener('click', (e) => { e.preventDefault(); openUrl(link.href); }); });
+    if(localStorage.getItem('kl_theme')){ document.getElementById('sel-theme').value=localStorage.getItem('kl_theme'); changeTheme(localStorage.getItem('kl_theme')); }
+    if(localStorage.getItem('kl_lang')){ document.getElementById('sel-lang').value=localStorage.getItem('kl_lang'); changeLang(localStorage.getItem('kl_lang')); }
+  </script>
 </body>
 </html>
